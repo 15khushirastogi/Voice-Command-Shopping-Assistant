@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Command Shopping Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-microphone"></i> Voice Shopping Assistant</h1>
+            <p class="subtitle">Speak to add items to your shopping list</p>
+        </header>
+
+        <main>
+            <!-- Voice Control Section -->
+            <section class="voice-control">
+                <button id="voiceBtn" class="voice-btn" aria-label="Start voice recognition">
+                    <i class="fas fa-microphone"></i>
+                    <span class="btn-text">Tap to Speak</span>
+                </button>
+                <div id="voiceStatus" class="voice-status">Ready to listen...</div>
+                <div id="voiceTranscript" class="voice-transcript"></div>
+            </section>
+
+            <!-- Smart Suggestions Section -->
+            <section class="suggestions" id="suggestionsSection">
+                <h3><i class="fas fa-lightbulb"></i> Smart Suggestions</h3>
+                <div id="suggestionsList" class="suggestions-list"></div>
+            </section>
+
+            <!-- Shopping List Section -->
+            <section class="shopping-list">
+                <div class="list-header">
+                    <h2><i class="fas fa-shopping-cart"></i> Shopping List</h2>
+                    <span id="itemCount" class="item-count">0 items</span>
+                </div>
+                
+                <!-- Categories -->
+                <div class="categories">
+                    <button class="category-btn active" data-category="all">All</button>
+                    <button class="category-btn" data-category="produce">Produce</button>
+                    <button class="category-btn" data-category="dairy">Dairy</button>
+                    <button class="category-btn" data-category="meat">Meat</button>
+                    <button class="category-btn" data-category="pantry">Pantry</button>
+                    <button class="category-btn" data-category="snacks">Snacks</button>
+                    <button class="category-btn" data-category="beverages">Beverages</button>
+                    <button class="category-btn" data-category="other">Other</button>
+                </div>
+
+                <!-- List Items -->
+                <div id="shoppingList" class="list-items"></div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Your shopping list is empty</p>
+                    <p class="empty-hint">Say "Add milk" or tap the microphone to get started</p>
+                </div>
+                
+                <!-- Search Results -->
+                <div class="search-results" id="searchResults" style="display: none;"></div>
+            </section>
+
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-header">
+                    <h3><i class="fas fa-search"></i> Voice Search</h3>
+                </div>
+                <button id="searchBtn" class="search-btn">
+                    <i class="fas fa-search"></i>
+                    <span>Search Products</span>
+                </button>
+                <div id="searchResults" class="search-results"></div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processing...</p>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/compromise@14.14.4/builds/compromise.min.js"></script>
+    <script src="js/voiceRecognition.js"></script>
+    <script src="js/nlpProcessor.js"></script>
+    <script src="js/shoppingList.js"></script>
+    <script src="js/smartSuggestions.js"></script>
+    <script src="js/voiceSearch.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+</body>
+</html>

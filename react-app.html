@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Command Shopping Assistant - React</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .left-panel,
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card h2 i {
+            color: #667eea;
+        }
+
+        .voice-controls {
+            text-align: center;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-status {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .voice-status.listening {
+            color: #f56565;
+        }
+
+        .voice-status.idle {
+            color: #48bb78;
+        }
+
+        .shopping-list {
+            min-height: 300px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .list-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .item-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-price {
+            color: #48bb78;
+            font-weight: 500;
+        }
+
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        .qty-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .qty-btn:hover {
+            background: #5a67d8;
+        }
+
+        .quantity {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .remove-btn {
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #e53e3e;
+        }
+
+        .price-calculator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+        }
+
+        .price-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+            color: #c53030;
+        }
+
+        .available-items {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .items-catalog {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .category-section {
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        .category-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .category-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.75rem;
+            text-transform: capitalize;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .catalog-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f7fafc;
+        }
+
+        .catalog-item:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .catalog-icon {
+            font-size: 1.5rem;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .catalog-details {
+            flex: 1;
+        }
+
+        .catalog-name {
+            font-weight: 500;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        .catalog-price {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .add-btn:hover {
+            background: #5a67d8;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .app {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .catalog-item {
+                padding: 0.5rem;
+            }
+            
+            .available-items {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React and Babel CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/compromise@latest/builds/compromise.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // Item Catalog Data
+        const itemCatalog = {
+            'fruits': [
+                { name: 'Apple', price: 1.50, icon: '🍎' },
+                { name: 'Banana', price: 0.75, icon: '🍌' },
+                { name: 'Orange', price: 1.25, icon: '🍊' },
+                { name: 'Grapes', price: 3.50, icon: '🍇' },
+                { name: 'Strawberry', price: 4.00, icon: '🍓' }
+            ],
+            'vegetables': [
+                { name: 'Carrot', price: 1.00, icon: '🥕' },
+                { name: 'Broccoli', price: 2.50, icon: '🥦' },
+                { name: 'Tomato', price: 2.00, icon: '🍅' },
+                { name: 'Potato', price: 1.20, icon: '🥔' },
+                { name: 'Onion', price: 1.10, icon: '🧅' }
+            ],
+            'dairy': [
+                { name: 'Milk', price: 3.50, icon: '🥛' },
+                { name: 'Cheese', price: 5.00, icon: '🧀' },
+                { name: 'Butter', price: 4.50, icon: '🧈' },
+                { name: 'Yogurt', price: 2.50, icon: '🥛' }
+            ],
+            'meat': [
+                { name: 'Chicken', price: 8.00, icon: '🍗' },
+                { name: 'Beef', price: 12.00, icon: '🥩' },
+                { name: 'Fish', price: 10.00, icon: '🐟' },
+                { name: 'Pork', price: 9.00, icon: '🥓' }
+            ],
+            'bakery': [
+                { name: 'Bread', price: 2.50, icon: '🍞' },
+                { name: 'Croissant', price: 1.75, icon: '🥐' },
+                { name: 'Bagel', price: 1.50, icon: '🥯' },
+                { name: 'Muffin', price: 2.00, icon: '🧁' }
+            ]
+        };
+
+        const findItemInCatalog = (itemName) => {
+            const searchName = itemName.toLowerCase();
+            for (const category of Object.values(itemCatalog)) {
+                const item = category.find(item => 
+                    item.name.toLowerCase().includes(searchName) || 
+                    searchName.includes(item.name.toLowerCase())
+                );
+                if (item) return item;
+            }
+            return { name: itemName, price: 2.00, icon: '🛒' }; // Default item
+        };
+
+        // Voice Recognition Hook
+        const useVoiceRecognition = (onResult, onError) => {
+            const [isListening, setIsListening] = useState(false);
+            const [recognition, setRecognition] = useState(null);
+
+            useEffect(() => {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognitionInstance = new SpeechRecognition();
+                    
+                    recognitionInstance.continuous = false;
+                    recognitionInstance.interimResults = false;
+                    recognitionInstance.lang = 'en-US';
+
+                    recognitionInstance.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        onResult(transcript);
+                        setIsListening(false);
+                    };
+
+                    recognitionInstance.onerror = (event) => {
+                        onError(`Voice recognition error: ${event.error}`);
+                        setIsListening(false);
+                    };
+
+                    recognitionInstance.onend = () => {
+                        setIsListening(false);
+                    };
+
+                    setRecognition(recognitionInstance);
+                } else {
+                    onError('Speech recognition not supported in this browser');
+                }
+            }, [onResult, onError]);
+
+            const startListening = useCallback(() => {
+                if (recognition && !isListening) {
+                    setIsListening(true);
+                    recognition.start();
+                }
+            }, [recognition, isListening]);
+
+            const stopListening = useCallback(() => {
+                if (recognition && isListening) {
+                    recognition.stop();
+                    setIsListening(false);
+                }
+            }, [recognition, isListening]);
+
+            return { isListening, startListening, stopListening };
+        };
+
+        // Main App Component
+        const App = () => {
+            const [shoppingList, setShoppingList] = useState([]);
+            const [error, setError] = useState('');
+
+            const handleVoiceResult = useCallback((transcript) => {
+                console.log('Voice input:', transcript);
+                processVoiceCommand(transcript);
+            }, []);
+
+            const handleVoiceError = useCallback((errorMessage) => {
+                setError(errorMessage);
+                setTimeout(() => setError(''), 5000);
+            }, []);
+
+            const { isListening, startListening, stopListening } = useVoiceRecognition(handleVoiceResult, handleVoiceError);
+
+            // Hindi to English translation mapping
+            const hindiTranslations = {
+                'doodh': 'milk',
+                'dudh': 'milk',
+                'aam': 'mango',
+                'kela': 'banana',
+                'seb': 'apple',
+                'aloo': 'potato',
+                'pyaaz': 'onion',
+                'tamatar': 'tomato',
+                'gajar': 'carrot',
+                'palak': 'spinach',
+                'chawal': 'rice',
+                'daal': 'lentils',
+                'roti': 'bread',
+                'makhan': 'butter',
+                'paneer': 'cheese',
+                'murgi': 'chicken',
+                'machli': 'fish',
+                'gosht': 'meat',
+                'anda': 'egg',
+                'nimbu': 'lemon'
+            };
+
+            const processVoiceCommand = (command) => {
+                const lowerCommand = command.toLowerCase();
+                console.log('Processing command:', lowerCommand);
+                
+                // Check for Hindi commands
+                const isHindiCommand = lowerCommand.includes('daal do') || lowerCommand.includes('add kar') || 
+                                     lowerCommand.includes('daalo') || lowerCommand.includes('lao');
+                
+                // Add item commands (English and Hindi)
+                if (lowerCommand.includes('add') || lowerCommand.includes('buy') || isHindiCommand) {
+                    handleAddCommand(lowerCommand);
+                }
+                // Remove item commands
+                else if (lowerCommand.includes('remove') || lowerCommand.includes('delete') || 
+                        lowerCommand.includes('hatao') || lowerCommand.includes('nikalo')) {
+                    handleRemoveCommand(lowerCommand);
+                }
+                // Clear list command
+                else if ((lowerCommand.includes('clear') && lowerCommand.includes('list')) ||
+                        lowerCommand.includes('saaf kar') || lowerCommand.includes('khali kar')) {
+                    setShoppingList([]);
+                }
+            };
+
+            const handleAddCommand = (command) => {
+                // Extract quantity if present
+                const quantityMatch = command.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|panch)\b/);
+                let quantity = 1;
+                
+                if (quantityMatch) {
+                    const qtyText = quantityMatch[1];
+                    const numberMap = {
+                        'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+                        'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+                        'ek': 1, 'do': 2, 'teen': 3, 'char': 4, 'panch': 5
+                    };
+                    quantity = numberMap[qtyText] || parseInt(qtyText) || 1;
+                }
+
+                // Handle multiple items ("and" separator)
+                let itemsText = command;
+                
+                // Remove command words and quantity
+                itemsText = itemsText.replace(/\b(add|buy|daal do|daalo|lao|kar do)\b/g, '');
+                itemsText = itemsText.replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|panch)\b/g, '');
+                itemsText = itemsText.trim();
+
+                // Split by "and" or "aur" for multiple items
+                const items = itemsText.split(/\s+(and|aur|,)\s+/).filter(item => 
+                    item.trim() && !['and', 'aur', ','].includes(item.trim())
+                );
+
+                // Process each item
+                items.forEach(itemText => {
+                    const cleanItem = itemText.trim();
+                    if (cleanItem) {
+                        // Translate Hindi to English if needed
+                        const translatedItem = translateHindiToEnglish(cleanItem);
+                        addItemWithQuantity(translatedItem, quantity);
+                    }
+                });
+            };
+
+            const handleRemoveCommand = (command) => {
+                const doc = nlp(command);
+                const nouns = doc.nouns().out('array');
+                
+                if (nouns.length > 0) {
+                    const itemName = nouns[nouns.length - 1];
+                    const translatedItem = translateHindiToEnglish(itemName);
+                    removeItem(translatedItem);
+                }
+            };
+
+            const translateHindiToEnglish = (text) => {
+                const words = text.toLowerCase().split(' ');
+                const translatedWords = words.map(word => {
+                    // Remove common Hindi particles
+                    const cleanWord = word.replace(/[aeiou]*$/, ''); // Remove ending vowels for fuzzy matching
+                    return hindiTranslations[word] || hindiTranslations[cleanWord] || word;
+                });
+                return translatedWords.join(' ');
+            };
+
+            const addItem = (itemName) => {
+                addItemWithQuantity(itemName, 1);
+            };
+
+            const addItemWithQuantity = (itemName, quantity) => {
+                const catalogItem = findItemInCatalog(itemName);
+                
+                if (catalogItem) {
+                    const existingItem = shoppingList.find(item => 
+                        item.name.toLowerCase() === catalogItem.name.toLowerCase()
+                    );
+                    
+                    if (existingItem) {
+                        updateQuantity(existingItem.id, existingItem.quantity + quantity);
+                    } else {
+                        const newItem = {
+                            id: Date.now(),
+                            name: catalogItem.name,
+                            quantity: quantity,
+                            price: catalogItem.price,
+                            category: catalogItem.category,
+                            icon: catalogItem.icon
+                        };
+                        setShoppingList(prev => [...prev, newItem]);
+                    }
+                } else {
+                    // Add as "Other" category if not found in catalog
+                    const newItem = {
+                        id: Date.now(),
+                        name: itemName,
+                        quantity: quantity,
+                        price: 0,
+                        category: 'Other',
+                        icon: '📦'
+                    };
+                    setShoppingList(prev => [...prev, newItem]);
+                }
+            };
+
+            const removeItem = (itemName) => {
+                setShoppingList(prev => prev.filter(item => 
+                    !item.name.toLowerCase().includes(itemName.toLowerCase())
+                ));
+            };
+
+            const updateQuantity = (id, newQuantity) => {
+                if (newQuantity <= 0) {
+                    setShoppingList(prev => prev.filter(item => item.id !== id));
+                } else {
+                    setShoppingList(prev => prev.map(item => 
+                        item.id === id ? { ...item, quantity: newQuantity } : item
+                    ));
+                }
+            };
+
+            const toggleCompleted = (id) => {
+                setShoppingList(prev => prev.map(item => 
+                    item.id === id ? { ...item, completed: !item.completed } : item
+                ));
+            };
+
+            const calculateTotal = () => {
+                return shoppingList.reduce((total, item) => total + (item.price * item.quantity), 0);
+            };
+
+            const calculateItemCount = () => {
+                return shoppingList.reduce((count, item) => count + item.quantity, 0);
+            };
+
+            return (
+                <div className="app">
+                    <header className="header">
+                        <h1><i className="fas fa-microphone"></i> Voice Command Shopping Assistant</h1>
+                        <p>Speak naturally to manage your shopping list</p>
+                    </header>
+
+                    <div className="main-content">
+                        <div className="left-panel">
+                            <div className="card">
+                                <h2><i className="fas fa-microphone"></i> Voice Controls</h2>
+                                <div className="voice-controls">
+                                    <button 
+                                        className={`voice-btn ${isListening ? 'listening' : ''}`}
+                                        onClick={isListening ? stopListening : startListening}
+                                    >
+                                        <i className={`fas ${isListening ? 'fa-stop' : 'fa-microphone'}`}></i>
+                                    </button>
+                                    <div className={`voice-status ${isListening ? 'listening' : 'idle'}`}>
+                                        {isListening ? 'Listening...' : 'Click to speak'}
+                                    </div>
+                                    <div style={{ fontSize: '0.9rem', color: '#718096', marginTop: '1rem' }}>
+                                        <p><strong>Try saying:</strong></p>
+                                        <p>"Add apples to my list"</p>
+                                        <p>"Remove bananas"</p>
+                                        <p>"Clear my list"</p>
+                                    </div>
+                                </div>
+                                {error && (
+                                    <div className="error-message">
+                                        <i className="fas fa-exclamation-triangle"></i> {error}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="card available-items">
+                                <h2><i className="fas fa-store"></i> Available Items</h2>
+                                <div className="items-catalog">
+                                    {Object.entries(itemCatalog).map(([category, items]) => (
+                                        <div key={category} className="category-section">
+                                            <h3 className="category-title">{category.charAt(0).toUpperCase() + category.slice(1)}</h3>
+                                            <div className="items-grid">
+                                                {items.map((item, index) => (
+                                                    <div key={index} className="catalog-item" onClick={() => addItem(item.name)}>
+                                                        <span className="catalog-icon">{item.icon}</span>
+                                                        <div className="catalog-details">
+                                                            <div className="catalog-name">{item.name}</div>
+                                                            <div className="catalog-price">${item.price.toFixed(2)}</div>
+                                                        </div>
+                                                        <button className="add-btn">
+                                                            <i className="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="right-panel">
+                            <div className="card">
+                                <h2><i className="fas fa-shopping-cart"></i> Shopping List</h2>
+                                <div className="shopping-list">
+                                    {shoppingList.length === 0 ? (
+                                        <div className="empty-state">
+                                            <i className="fas fa-shopping-basket"></i>
+                                            <p>Your shopping list is empty</p>
+                                            <p>Use voice commands to add items</p>
+                                        </div>
+                                    ) : (
+                                        shoppingList.map(item => (
+                                            <div key={item.id} className={`list-item ${item.completed ? 'completed' : ''}`}>
+                                                <div className="item-info">
+                                                    <span className="item-icon">{item.icon}</span>
+                                                    <div className="item-details">
+                                                        <div className="item-name">{item.name}</div>
+                                                        <div className="item-price">${item.price.toFixed(2)} each</div>
+                                                    </div>
+                                                </div>
+                                                <div className="item-controls">
+                                                    <div className="quantity-controls">
+                                                        <button 
+                                                            className="qty-btn"
+                                                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                        >
+                                                            <i className="fas fa-minus"></i>
+                                                        </button>
+                                                        <span className="quantity">{item.quantity}</span>
+                                                        <button 
+                                                            className="qty-btn"
+                                                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                        >
+                                                            <i className="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                    <button 
+                                                        className="remove-btn"
+                                                        onClick={() => updateQuantity(item.id, 0)}
+                                                    >
+                                                        <i className="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="card price-calculator">
+                                <h2><i className="fas fa-calculator"></i> Price Summary</h2>
+                                {shoppingList.length === 0 ? (
+                                    <div className="empty-state">
+                                        <i className="fas fa-receipt"></i>
+                                        <p>Add items to see price breakdown</p>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="price-row">
+                                            <span>Items ({calculateItemCount()})</span>
+                                            <span>${calculateTotal().toFixed(2)}</span>
+                                        </div>
+                                        <div className="price-row">
+                                            <span>Tax (8.5%)</span>
+                                            <span>${(calculateTotal() * 0.085).toFixed(2)}</span>
+                                        </div>
+                                        <div className="price-row total">
+                                            <span>Total</span>
+                                            <span>${(calculateTotal() * 1.085).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
